@@ -1,16 +1,16 @@
 # BXF Manager
 
-En webbapplikation för att hantera BXF (Broadcast Exchange Format) filer med molnlagring.
+A web application for managing BXF (Broadcast Exchange Format) files with cloud storage support.
 
-## Funktioner
+## Features
 
-- 📁 **Drag & Drop** - Dra och släpp BXF-filer direkt i applikationen
-- 📝 **Monaco Editor** - VS Code-liknande editor med syntax highlighting
-- 🎨 **Automatisk formatering** - Formaterar XML automatiskt vid inläsning och spara
-- ☁️ **Molnlagring** - Spara och ladda filer från S3-kompatibel molnlagring (MinIO)
-- 💾 **Lokal nedladdning** - Spara filer lokalt till din dator
-- 🔍 **Minimap** - Enkel navigering i stora filer
-- 📊 **Fillista** - Se alla dina filer i molnet
+- 📁 **Drag & Drop** - Drag and drop BXF files directly into the application
+- 📝 **Monaco Editor** - VS Code-like editor with syntax highlighting
+- 🎨 **Automatic formatting** - Automatically formats XML on load and save
+- ☁️ **Cloud storage** - Save and load files from S3-compatible cloud storage (MinIO)
+- 💾 **Local download** - Save files locally to your computer
+- 🔍 **Minimap** - Easy navigation in large files
+- 📊 **File list** - View all your files in the cloud
 
 ## Installation
 
@@ -18,29 +18,29 @@ En webbapplikation för att hantera BXF (Broadcast Exchange Format) filer med mo
 npm install
 ```
 
-## Konfiguration
+## Configuration
 
-### 1. Skapa MinIO instans i OSC
+### 1. Create MinIO instance in OSC
 
-För att aktivera molnlagring behöver du en MinIO-instans. Skapa en genom OSC:
+To enable cloud storage, you need a MinIO instance. Create one through OSC:
 
 ```bash
-# Genom OSC MCP-verktyget eller via OSC-webbgränssnittet
-# Skapa en MinIO-instans och notera:
+# Through OSC MCP tool or via OSC web interface
+# Create a MinIO instance and note:
 # - Endpoint URL
 # - Access Key
 # - Secret Key
 ```
 
-### 2. Konfigurera miljövariabler
+### 2. Configure environment variables
 
-Kopiera `.env.example` till `.env` och fyll i dina MinIO-uppgifter:
+Copy `.env.example` to `.env` and fill in your MinIO credentials:
 
 ```bash
 cp .env.example .env
 ```
 
-Redigera `.env`:
+Edit `.env`:
 
 ```env
 # MinIO / S3 Configuration
@@ -54,85 +54,85 @@ S3_BUCKET_NAME=bxf-files
 PORT=3001
 ```
 
-**OBS:** Applikationen fungerar även utan molnlagring - då används endast lokal filhantering.
+**Note:** The application works without cloud storage - it will only use local file handling.
 
-## Användning
+## Usage
 
-### Utveckling
+### Development
 
-Starta backend-server:
+Start backend server:
 ```bash
 npm run server:dev
 ```
 
-Starta frontend (i annat terminalfönster):
+Start frontend (in another terminal window):
 ```bash
 npm run dev
 ```
 
-Öppna http://localhost:3000 i din webbläsare.
+Open http://localhost:3000 in your web browser.
 
-### Produktion
+### Production
 
 ```bash
 npm run build
 npm run server
 ```
 
-## Funktioner i detalj
+## Features in Detail
 
 ### Editor
-- **Syntax highlighting** för XML/BXF
-- **Minimap** för översikt av stora filer
+- **Syntax highlighting** for XML/BXF
+- **Minimap** for overview of large files
 - **Line numbers**
-- **Code folding** för XML-strukturer
+- **Code folding** for XML structures
 - **Search & Replace** (Ctrl/Cmd + F)
-- **Automatisk indentering**
+- **Automatic indentation**
 
-### Molnlagring
-När molnlagring är konfigurerad:
-- ☁️ **Spara till molnet** - Formaterar och laddar upp filen
-- 📥 **Ladda från molnet** - Lista och ladda ner filer
-- 🗑️ **Ta bort från molnet** - Radera filer från molnlagring
+### Cloud Storage
+When cloud storage is configured:
+- ☁️ **Save to cloud** - Formats and uploads the file
+- 📥 **Load from cloud** - List and download files
+- 🗑️ **Delete from cloud** - Delete files from cloud storage
 
-### Tangentbordsgenvägar
-- `Ctrl/Cmd + S` - Spara fil
-- `Ctrl/Cmd + F` - Sök i fil
-- `Ctrl/Cmd + Shift + F` - Formatera dokument
+### Keyboard Shortcuts
+- `Ctrl/Cmd + S` - Save file
+- `Ctrl/Cmd + F` - Search in file
+- `Ctrl/Cmd + Shift + F` - Format document
 
-## Teknologi
+## Technology
 
 - **Frontend**: React + TypeScript + Vite
 - **Editor**: Monaco Editor (VS Code)
 - **Backend**: Node.js + Express
-- **Storage**: MinIO (S3-kompatibel)
+- **Storage**: MinIO (S3-compatible)
 - **XML Parsing**: fast-xml-parser
-- **Filhantering**: Multer
+- **File handling**: Multer
 
 ## API Endpoints
 
 ### Cloud Storage
-- `GET /api/cloud/status` - Kontrollera om molnlagring är aktiverad
-- `GET /api/cloud/files` - Lista alla filer
-- `GET /api/cloud/files/:filename` - Hämta en specifik fil
-- `POST /api/cloud/files` - Ladda upp en fil
-- `DELETE /api/cloud/files/:filename` - Ta bort en fil
+- `GET /api/cloud/status` - Check if cloud storage is enabled
+- `GET /api/cloud/files` - List all files
+- `GET /api/cloud/files/:filename` - Get a specific file
+- `POST /api/cloud/files` - Upload a file
+- `DELETE /api/cloud/files/:filename` - Delete a file
 
 ### BXF Processing
-- `POST /api/bxf/parse` - Parsa BXF-fil
-- `POST /api/bxf/export` - Exportera BXF
-- `POST /api/bxf/validate` - Validera BXF-struktur
+- `POST /api/bxf/parse` - Parse BXF file
+- `POST /api/bxf/export` - Export BXF
+- `POST /api/bxf/validate` - Validate BXF structure
 
 ## BXF Format
 
-BXF (Broadcast Exchange Format) är en XML-baserad standard för att utbyta program- och schemaläggningsinformation mellan broadcast-system.
+BXF (Broadcast Exchange Format) is an XML-based standard for exchanging program and scheduling information between broadcast systems.
 
-## Säkerhet
+## Security
 
-- Miljövariabler används för känsliga credentials
-- CORS-skydd på backend
-- Filstorleksbegränsningar (10MB)
+- Environment variables are used for sensitive credentials
+- CORS protection on backend
+- File size limits (10MB)
 
-## Licens
+## License
 
 MIT
