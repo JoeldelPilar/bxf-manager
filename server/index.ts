@@ -20,7 +20,14 @@ const port = process.env.PORT || 3001
 let storage: Awaited<ReturnType<typeof createStorage>> = null
 
 // Middleware
-app.use(cors())
+const corsOptions = {
+  origin: process.env.ALLOWED_ORIGINS
+    ? process.env.ALLOWED_ORIGINS.split(',').map(origin => origin.trim())
+    : 'http://localhost:3000',
+  credentials: true,
+  optionsSuccessStatus: 200
+}
+app.use(cors(corsOptions))
 app.use(express.json({ limit: '50mb' }))
 app.use(express.urlencoded({ limit: '50mb', extended: true }))
 
@@ -36,7 +43,9 @@ const parserOptions = {
   attributeNamePrefix: '@_',
   textNodeName: '#text',
   parseAttributeValue: true,
-  trimValues: true
+  trimValues: true,
+  processEntities: false, // Prevent XXE attacks
+  allowBooleanAttributes: true
 }
 
 const parser = new XMLParser(parserOptions)
@@ -50,6 +59,19 @@ const builder = new XMLBuilder({
 // Skapa uploads directory om den inte finns
 if (!fs.existsSync('uploads')) {
   fs.mkdirSync('uploads')
+}
+
+// Security: Sanitize filename to prevent path traversal
+function sanitizeFilename(filename: string): string {
+  // Remove any path separators and parent directory references
+  const basename = path.basename(filename)
+  // Remove any non-alphanumeric characters except dots, hyphens, and underscores
+  const sanitized = basename.replace(/[^a-zA-Z0-9.\-_]/g, '_')
+  // Ensure the filename ends with .xml or .bxf
+  if (!sanitized.endsWith('.xml') && !sanitized.endsWith('.bxf')) {
+    return sanitized + '.bxf'
+  }
+  return sanitized
 }
 
 // Routes
@@ -81,8 +103,7 @@ app.post('/api/bxf/parse', upload.single('bxfFile'), async (req, res) => {
   } catch (error) {
     console.error('Error parsing BXF file:', error)
     res.status(500).json({
-      error: 'Failed to parse BXF file',
-      message: error instanceof Error ? error.message : 'Unknown error'
+      error: 'Failed to parse BXF file'
     })
   }
 })
@@ -104,8 +125,7 @@ app.post('/api/bxf/export', (req, res) => {
   } catch (error) {
     console.error('Error exporting BXF:', error)
     res.status(500).json({
-      error: 'Failed to export BXF',
-      message: error instanceof Error ? error.message : 'Unknown error'
+      error: 'Failed to export BXF'
     })
   }
 })
@@ -138,8 +158,7 @@ app.post('/api/bxf/validate', (req, res) => {
   } catch (error) {
     console.error('Error validating BXF:', error)
     res.status(500).json({
-      error: 'Failed to validate BXF',
-      message: error instanceof Error ? error.message : 'Unknown error'
+      error: 'Failed to validate BXF'
     })
   }
 })
@@ -156,8 +175,7 @@ app.get('/api/cloud/files', async (req, res) => {
   } catch (error) {
     console.error('Error listing files:', error)
     res.status(500).json({
-      error: 'Failed to list files',
-      message: error instanceof Error ? error.message : 'Unknown error'
+      error: 'Failed to list files'
     })
   }
 })
@@ -169,7 +187,8 @@ app.get('/api/cloud/files/:filename', async (req, res) => {
     }
 
     const { filename } = req.params
-    const content = await storage.getFile(filename)
+    const sanitizedFilename = sanitizeFilename(filename)
+    const content = await storage.getFile(sanitizedFilename)
 
     res.json({
       filename,
@@ -178,8 +197,7 @@ app.get('/api/cloud/files/:filename', async (req, res) => {
   } catch (error) {
     console.error('Error getting file:', error)
     res.status(500).json({
-      error: 'Failed to get file',
-      message: error instanceof Error ? error.message : 'Unknown error'
+      error: 'Failed to get file'
     })
   }
 })
@@ -196,18 +214,18 @@ app.post('/api/cloud/files', async (req, res) => {
       return res.status(400).json({ error: 'Filename and content required' })
     }
 
-    await storage.uploadFile(filename, content)
+    const sanitizedFilename = sanitizeFilename(filename)
+    await storage.uploadFile(sanitizedFilename, content)
 
     res.json({
       success: true,
       message: 'File saved to cloud',
-      filename
+      filename: sanitizedFilename
     })
   } catch (error) {
     console.error('Error saving file:', error)
     res.status(500).json({
-      error: 'Failed to save file',
-      message: error instanceof Error ? error.message : 'Unknown error'
+      error: 'Failed to save file'
     })
   }
 })
@@ -219,7 +237,8 @@ app.delete('/api/cloud/files/:filename', async (req, res) => {
     }
 
     const { filename } = req.params
-    await storage.deleteFile(filename)
+    const sanitizedFilename = sanitizeFilename(filename)
+    await storage.deleteFile(sanitizedFilename)
 
     res.json({
       success: true,
@@ -228,8 +247,7 @@ app.delete('/api/cloud/files/:filename', async (req, res) => {
   } catch (error) {
     console.error('Error deleting file:', error)
     res.status(500).json({
-      error: 'Failed to delete file',
-      message: error instanceof Error ? error.message : 'Unknown error'
+      error: 'Failed to delete file'
     })
   }
 })
